@@ -13,18 +13,28 @@ class Karaktar :
         self.luck = luck
         self.styrka = styrka
         self.xp = xp
+        #de du kjan välja från
         self.inventory = []
+        #den som ökar skada
         self.hand = []
         
     def print_character(self):
         print(f"{self.namn} hp: {self.hp} luck: {self.luck} styrka: {self.styrka} xp :{self.xp} ")
 
-    def show_inventory(self) -> Vapen:
+    def show_inventory(self) :
         for vapen in self.inventory:
-            print(f"du har {vapen.namn} sho")
+            print(f"du har {vapen.namn} som tar {self.styrka*vapen.multiplyer} damage ")
+
+        for vapen in self.inventoryx:
+            print("tryck")
+        
     
     def Lägg_till_i_inventory(self,sak):
         self.inventory.append(sak)
+
+
+    
+    
 
 def xp_ett (Karaktar):
     Karaktar.xp += 1
@@ -49,6 +59,8 @@ class Vapen :
         self.namn = namn
         self.multiplyer = multiplyer
         self.användningar = användningar
+
+
 
 kniv = Vapen("Köks kniv", 1.2 ,0 )
 tofla = Vapen("Rutten tofla", 1.05,0)
@@ -75,13 +87,13 @@ def kista():
             charachter_vald[0].Lägg_till_i_inventory(slumpat_vapen)
             vapen_kista.remove(slumpat_vapen)
             en_modul.konstpaus()
-            Karaktar.show_inventory
+            charachter_vald[0].show_inventory()
             break
         #Nej
         elif ta_upp_vapen == 2:
             print ("du lämnade vapent i kistan ? 🤌🤌")
             en_modul.konstpaus()
-            Karaktar.show_inventory
+            charachter_vald[0].show_inventory()
             break
         else :
             print("ditt tal är utanför 1-2")
@@ -196,15 +208,39 @@ def intro():
     kista()
     door()
 
+def val_av_uppgift():
+    en_modul.slow_type("Du ser några dörrar i distansen. Vad vill du göra?")
+    
+    try:  
+        val = int(input(""" 1.inventory
+        """))
+    
+    except ValueError:
+        print("Du kan bara svara med siffror")
+        continue
+
+        
+
+    
+    while True:
+        
+
 
 def door():
     print("Du uppnår tre dörrar")
     while True :
         try :
-            val = input("Vilken dörr väljer du? Dörr 1, 2 eller 3?")
+            val = int(input("Vilken dörr väljer du? Dörr 1, 2 eller 3?"))
+        except ValueError:
+            print("Du måste skriva en siffra.")
+            continue
+        
+        if val in [1, 2, 3]:
             print(f"Du går in i dörr nummer {val}.")
-        except :
-            print("hej")
+        else:
+            print("Du får bara väla 1, 2 eller 3.")
+
+            
 
 
 
@@ -220,38 +256,76 @@ def get_random_fiende ()-> Fiende :
 
 
 
+
 def fight():
     current_character = get_current_charachter()
     current_fiende = get_random_fiende()
-    
+
+    if current_fiende is None:
+        return
+
     en_modul.slow_type(f"Du stöter på {current_fiende.namn}")
-    
+
     while current_character.hp > 0 and current_fiende.hp > 0:
-       
-        print(f"{current_fiende.namn} har {current_character.hp} hp")
+
+        print(f"{current_fiende.namn} har {current_fiende.hp} hp")
         print(f"Du har {current_character.hp} hp")
-        print(f"Tryck 1 för att attackera och 2 för att fly.")
+        print("Tryck 1 för att attackera och 2 för att fly.")
+
         try:
-            val = int(input("Vad vill du göra"))
-        except :
-            print("Du kan bara svara med 1 eller 2")
+            val = int(input("Vad vill du göra? "))
+        except ValueError:
+            print("Du kan bara svara med siffror")
+            continue
+
         if val == 1:
             skada = current_character.styrka
-            
+
             if len(current_character.hand) > 0:
                 vapen = current_character.hand[0]
                 skada = int(skada * vapen.multiplyer)
                 print(f"Du attackerade med {vapen.namn}")
 
+            if random.random() < current_character.luck:
+                skada = skada * 2
+                print("Du gjorde en kritisk attack!")
+
+            current_fiende.hp -= skada
+            print(f"Du gjorde {skada} skada på {current_fiende.namn}!")
+
+            if current_fiende.hp <= 0:
+                print(f"Du besegrade {current_fiende.namn}")
+                current_character.xp += 1
+                print("Du fick en experience point!")
+                break
+
+            current_character.hp -= current_fiende.styrka
+
+            print(f"{current_fiende.namn} attackerar och gör {current_fiende.styrka} skada på dig!")
+
+        elif val == 2:
+            print("Du flydde")
+            break
+
+        else:
+            print("Du måste skriva 1 eller 2")
+
+    if current_character.hp <= 0:
+        en_modul.game_over()
+
+
             
                 
                 
-            
-    
+def slangitem():
+    if len(self.inventory) > 5:
+        print("Du bär på för mycket saker och behöver slänga ett föremål.")
+        for i in self.inventory:
+            print(i)
+        val = input("Välj vad du vill slänga")
 
         
-        
-            
+
             
         
         
