@@ -1,6 +1,6 @@
 
 import en_modul
-import random as randint
+import random
 
 
 #karaktärer
@@ -22,18 +22,59 @@ class Karaktar :
         print(f"{self.namn} hp: {self.hp} luck: {self.luck} styrka: {self.styrka} xp :{self.xp} ")
 
     def show_inventory(self) :
-        for vapen in self.inventory:
-            print(f"du har {vapen.namn} som tar {self.styrka*vapen.multiplyer} damage ")
+        for index, vapen in enumerate(self.inventory):
+            print(f"{index + 1}. du har {vapen.namn} som gör {self.styrka*vapen.multiplyer} damage ")
+        
+        while True :
+            try:
+                val = int(input("""
+                Vill du lägga ett vapen i din hand?
+                Tryck 1 för ja
+                Tryck 2 för nej
+            """))
+            except :
+                ("Skriv bara siffror")
 
-        for vapen in self.inventoryx:
-            print("tryck")
+            if val < 1 or val > 2:
+                print("ditt tal är utanför 1-2 ")
+                continue
+
+            elif val == 1 :
+                if len(self.hand) > 0 :
+                    from_hand = self.hand.pop()
+                    self.inventory.append(from_hand)
+
+                for index, vapen in enumerate(self.inventory):
+                    print(f"{index + 1}. du har {vapen.namn} som tar {self.styrka*vapen.multiplyer} damage ")
+                    try :
+                        val = int(input(f"Tryck vapnets siffra för att lägga det i inventoryt"))
+
+                    except :
+                        print("Du kan bara skriva med siffror")
+                        continue
+                    
+                    self.hand.append(self.inventory[val-1])
+
+                print(f"Du har nu {self.hand[0].namn} i handen.")
+                break
+            elif val == 2:
+                print(" du har valt att inte lägga något i handen kom ihåg att det bara är bra!!!")
+                break
+
+            
+        
         
     
     def Lägg_till_i_inventory(self,sak):
         self.inventory.append(sak)
 
 
-    
+
+class Vapen :
+    def __init__(self,namn,multiplyer,användningar) :
+        self.namn = namn
+        self.multiplyer = multiplyer
+        self.användningar = användningar
     
 
 def xp_ett (Karaktar):
@@ -52,13 +93,9 @@ Damage = Karaktar ("Jeffi", 100 , 0.5 , 14 , 0)
 charachters = [Lucky, Surviver, Damage]
 charachter_vald = []
 
+kniv = Vapen("Köks kniv", 1.2 ,0 )
 
 
-class Vapen :
-    def __init__(self,namn,multiplyer,användningar) :
-        self.namn = namn
-        self.multiplyer = multiplyer
-        self.användningar = användningar
 
 
 
@@ -88,12 +125,14 @@ def kista():
             vapen_kista.remove(slumpat_vapen)
             en_modul.konstpaus()
             charachter_vald[0].show_inventory()
+            val_av_uppgift()
             break
         #Nej
         elif ta_upp_vapen == 2:
             print ("du lämnade vapent i kistan ? 🤌🤌")
             en_modul.konstpaus()
             charachter_vald[0].show_inventory()
+            val_av_uppgift()
             break
         else :
             print("ditt tal är utanför 1-2")
@@ -118,8 +157,14 @@ jul = Fiende("Jultomten", 67 , 1)
 epi = Fiende("Epstain" , 30 , 10)
 diddi = Fiende(" P-diddi" , 5 ,20)
 på_körd = Fiende ("Jennifer(fiat 500)" , 10 , 70)
+jesus = Fiende ("Jesus krimus" , 47 , 19)
+Teim = Fiende ("Misster Teim" , 64 , 13)
+enhörning = Fiende ("Fluffig enhörning" , 12 , 41)
+kvitto = Fiende ("Kvitto fårn ica" , 1 , 100)
 
-fiender = [Numer1opp, shottas, Telefontillmammma, jul, epi, diddi , på_körd]        
+
+
+fiender = [Numer1opp, shottas, Telefontillmammma, jul, epi, diddi , på_körd , jesus , Teim , enhörning , kvitto]        
 
 
 
@@ -132,7 +177,7 @@ def start_meny():
         start_svar = input("""
         Tryck 1 för att Starta Spel 
         Tryck 2 för att se Credits 
-        Truck 3 för att Avsluta 
+        Truck 3 för att Avsluta
         """)
         try :
             start_svar = int(start_svar)
@@ -143,7 +188,7 @@ def start_meny():
             karaktar_val()
             en_modul.konstpaus
         elif start_svar == 2:
-            en_modul.slow_type("här ska det stå credits och sedan fråga om den vill gå til start meny eller avsluta")
+            en_modul.slow_type("Utvecklare: Filip Wångberg, Ludwig Arnesson och Svante Ek Löwenadler")
             en_modul.konstpaus
         elif start_svar == 3 :
             en_modul.slow_type("Du hoppade av taket och föll till döds😭😭😭")
@@ -206,24 +251,43 @@ def intro():
     en_modul.slow_type("Du har vaknat upp på taket av faliga hustak 3 i Fregatten, du minns inte hur du hamnade här")
     en_modul.konstpaus
     kista()
-    door()
+    
 
 def val_av_uppgift():
     en_modul.slow_type("Du ser några dörrar i distansen. Vad vill du göra?")
-    
-    try:  
-        val = int(input(""" 1.inventory
-        """))
-    
-    except ValueError:
-        print("Du kan bara svara med siffror")
-        continue
-
-        
-
-    
     while True:
+        try:  
+            val = int(input(""" 
+            1.inventory
+            2.Gå till dörrarna
+            3. Avsluta
+            """))
         
+        except :
+            print("Du kan bara svara med siffror")
+            continue
+        if val == 1 :
+            print("Du har valt att se inventory")
+            en_modul.konstpaus
+            global charachter_vald
+            charachter_vald[0].show_inventory()
+            break
+        elif val == 2 :
+            print("Du har valt att gå till dörrarna")
+            en_modul.konstpaus
+            door()
+            break
+        elif val == 3 :
+            en_modul.slow_type("Du hoppade av taket och föll till döds😭😭😭")
+            en_modul.konstpaus()
+            en_modul.game_over()
+            exit()
+        else :
+            print("Ditt tal är utanför 1-2")
+            continue
+
+
+
 
 
 def door():
@@ -237,6 +301,7 @@ def door():
         
         if val in [1, 2, 3]:
             print(f"Du går in i dörr nummer {val}.")
+            fight()
         else:
             print("Du får bara väla 1, 2 eller 3.")
 
@@ -297,7 +362,8 @@ def fight():
                 print(f"Du besegrade {current_fiende.namn}")
                 current_character.xp += 1
                 print("Du fick en experience point!")
-                break
+                kista()
+                val_av_uppgift()
 
             current_character.hp -= current_fiende.styrka
 
@@ -305,7 +371,7 @@ def fight():
 
         elif val == 2:
             print("Du flydde")
-            break
+            val_av_uppgift()
 
         else:
             print("Du måste skriva 1 eller 2")
@@ -322,9 +388,12 @@ def slangitem():
         print("Du bär på för mycket saker och behöver slänga ett föremål.")
         for i in self.inventory:
             print(i)
-        val = input("Välj vad du vill slänga")
-
+        val = input("Vad vill du kasta? ")
+        for i in self.inventory:
+            if val == i:
+                return val
         
+    
 
             
         
